@@ -1,0 +1,51 @@
+unplugin-inline-functions 0.9.0
+
+Highlights
+
+- Move to Babel 8. The plugin now needs @babel/parser, @babel/traverse and
+  @babel/types ^8.0.0 and no longer works with Babel 7.
+- Inline functions imported by name or as a default again. @babel/traverse
+  marks these imports as not constant since 7.29.16 and 8.1.4, and 0.8.0
+  took that as a reassignment and silently kept the calls. Constants that
+  are imported by name fold again when the budget is measured.
+- Follow functions exported under a string name, such as
+  export { twice as 'times two' }.
+
+Behavior and compatibility
+
+The minimum Node version is now 22.18 on the 22 line and 24.11 above that, as
+Babel 8 requires. It was 22.13.
+
+Options, defaults, annotations and the bytecode budget are unchanged. An import
+whose module assigns it again still stays a call. Generated TypeScript can
+differ from 0.8.0 in the layout of types and in trailing commas of enums.
+
+unplugin moves to ^3.8.0, magic-string to ^1.5.3 and @babel/generator to
+^8.1.9. All three are ES modules only. The CommonJS entrypoints load them with
+require, which the minimum Node versions support.
+
+The package manager remains pnpm 12.16.1, with a declared pnpm engine of
+>=12.0.0.
+
+Validation
+
+- 379 plugin tests pass with Babel 8.0.0 and with the latest 8.1. Type checking
+  and the ESM/CommonJS declaration build pass.
+- The packed plugin inlines in esbuild, Rollup, Rolldown, Vite and webpack,
+  through both the ESM and the CommonJS entrypoints, on Node 22.18.0 and
+  24.11.0.
+- Koota at 8b7d7022 built with the packed plugin passes all 782 tests of its
+  publish build. All 43 distribution files match the build with 0.8.0
+  byte-for-byte.
+
+Manual release
+
+After checking out the prepared release commit on main, run:
+
+  pnpm run release
+
+This command rebuilds and publishes to npm and may request browser
+authentication. Publication has not been performed during preparation.
+
+If creating a GitHub release, use tag v0.9.0 at the release preparation commit.
+No release tag or GitHub release has been created during preparation.
