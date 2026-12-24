@@ -21,7 +21,7 @@ export function undefinedValue() {
 }
 
 function containsScope(scope: Scope, parent: Scope): boolean {
-	for (let current: Scope | null = scope; current; current = current.parent) {
+	for (let current: Scope | undefined = scope; current; current = current.parent) {
 		if (current === parent) return true;
 	}
 	return false;
@@ -215,12 +215,19 @@ export function expandable(call: NodePath<t.CallExpression>, fn: InlinableFuncti
 	);
 }
 
+export interface PreparedFunction {
+	functionPath: NodePath<t.FunctionExpression>;
+	imports: t.ImportDeclaration[];
+	/** Names whose value can change while the body runs. */
+	mutable: Set<string>;
+}
+
 /** Clone a complete function scope so Babel can rename bindings, including destructured locals. */
 export function prepareInlineFunction(
 	call: NodePath<t.CallExpression>,
 	fn: InlinableFunction,
 	newLabel: (name: string) => t.Identifier
-) {
+): PreparedFunction | undefined {
 	if (call.node.arguments.some((argument) => !t.isExpression(argument))) return;
 	const dependencies = dependencyPlan(call, fn);
 	if (!dependencies) return;

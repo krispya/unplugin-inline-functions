@@ -113,7 +113,7 @@ function prepareScript(ast: t.File, prefix: string, defines: Map<string, Constan
 				path.replaceWith(t.expressionStatement(declaration));
 			else path.remove();
 		},
-		'TSTypeAnnotation|TSTypeParameterInstantiation|TSTypeParameterDeclaration|TSTypeAliasDeclaration|TSInterfaceDeclaration|TSDeclareFunction|TSDeclareMethod|TSImportEqualsDeclaration|TSExportAssignment|TSNamespaceExportDeclaration|TSIndexSignature|TSExpressionWithTypeArguments'(
+		'TSTypeAnnotation|TSTypeParameterInstantiation|TSTypeParameterDeclaration|TSTypeAliasDeclaration|TSInterfaceDeclaration|TSDeclareFunction|TSDeclareMethod|TSImportEqualsDeclaration|TSExportAssignment|TSNamespaceExportDeclaration|TSIndexSignature|TSClassImplements|TSInterfaceHeritage'(
 			path: NodePath
 		) {
 			path.remove();

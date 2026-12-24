@@ -4,6 +4,7 @@ import * as t from '@babel/types';
 import { exportedConstant, resolveSource } from '../collect-metadata';
 import { getBabelDefaultExport } from './babel-exports';
 import { isConstant } from './is-constant';
+import { specifierName } from './specifier-name';
 
 const traverse = getBabelDefaultExport(_traverse);
 
@@ -171,8 +172,7 @@ export function createResolver(defines: Map<string, Constant>) {
 				const importer = binding.path.node.loc?.filename;
 				if (!declaration.isImportDeclaration() || !importer) return;
 				const source = resolveSource(declaration.node.source.value, importer);
-				const imported = binding.path.node.imported;
-				const exported = t.isIdentifier(imported) ? imported.name : imported.value;
+				const exported = specifierName(binding.path.node.imported);
 				const target = source && exportedConstant(source, exported);
 				if (target) init = { node: target.init, scope: target.scope };
 			}

@@ -55,11 +55,9 @@
 		"format": "prettier --write ."
 	},
 	"devDependencies": {
-		"@babel/parser": "^7.29.21",
-		"@babel/traverse": "^7.29.20",
-		"@babel/types": "^7.29.20",
-		"@types/babel__generator": "^7.27.1",
-		"@types/babel__traverse": "^7.28.0",
+		"@babel/parser": "^8.1.9",
+		"@babel/traverse": "^8.1.8",
+		"@babel/types": "^8.1.8",
 		"@types/node": "latest",
 		"chalk": "^6.0.1",
 		"esbuild": "^0.28.2",
@@ -74,19 +72,19 @@
 		"vitest": "^5.1.2"
 	},
 	"peerDependencies": {
-		"@babel/parser": "^7.26.3",
-		"@babel/traverse": "^7.26.4",
-		"@babel/types": "^7.26.3"
+		"@babel/parser": "^8.0.0",
+		"@babel/traverse": "^8.0.0",
+		"@babel/types": "^8.0.0"
 	},
 	"packageManager": "pnpm@12.16.1",
 	"dependencies": {
-		"@babel/generator": "^7.29.21",
+		"@babel/generator": "^8.1.9",
 		"fast-glob": "^3.3.3",
 		"magic-string": "^1.5.3",
 		"unplugin": "^3.8.0"
 	},
 	"engines": {
 		"pnpm": ">=12.0.0",
-		"node": ">=22.13"
+		"node": "^22.18.0 || >=24.11.0"
 	}
 }
