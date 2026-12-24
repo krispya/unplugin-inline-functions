@@ -51,7 +51,7 @@ export function isTerminal(
 ) {
 	let current: NodePath = returnPath;
 	while (current !== body) {
-		const parent = current.parentPath!;
+		const parent: NodePath = current.parentPath!;
 		if (parent.isBlockStatement()) {
 			if (current.key !== parent.node.body.length - 1) return false;
 		} else if (!parent.isIfStatement() || current.key === 'test') return false;

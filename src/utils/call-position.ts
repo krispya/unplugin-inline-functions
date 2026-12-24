@@ -16,7 +16,10 @@ export function enclosingStatement(path: NodePath): NodePath<t.Statement> | unde
 }
 
 /** Insert statements ahead of a statement. A for loop head takes them ahead of the loop. */
-export function insertBeforeStatement(statement: NodePath<t.Statement>, nodes: t.Statement[]) {
+export function insertBeforeStatement(
+	statement: NodePath<t.Statement>,
+	nodes: t.Statement[]
+): NodePath[] {
 	const target =
 		statement.parentPath?.isForStatement() && statement.key === 'init'
 			? statement.parentPath
@@ -25,7 +28,7 @@ export function insertBeforeStatement(statement: NodePath<t.Statement>, nodes: t
 }
 
 /** A wrapper that passes its operand's value through unchanged. */
-export function transparent(path: NodePath) {
+export function transparent(path: NodePath): boolean {
 	return (
 		path.isTSAsExpression() ||
 		path.isTSNonNullExpression() ||

@@ -3,6 +3,7 @@ import _traverse from '@babel/traverse';
 import * as t from '@babel/types';
 import { MagicString } from 'magic-string';
 import { getBabelDefaultExport } from './utils/babel-exports';
+import { specifierName } from './utils/specifier-name';
 
 const traverse = getBabelDefaultExport(_traverse);
 
@@ -32,10 +33,11 @@ export function decoupleExports(code: string): MagicString | undefined {
 					if (!t.isExportSpecifier(specifier)) return text;
 					// An alias copies the value once, so the binding must never change.
 					// An import can change whenever the module it comes from assigns it.
-					const binding = program.scope.getBinding(specifier.local.name);
+					const name = specifierName(specifier.local);
+					const binding = program.scope.getBinding(name);
 					if (!binding || !binding.constant || binding.kind === 'module') return text;
-					const alias = program.scope.generateUid(`${specifier.local.name}$export`);
-					aliases.push(`const ${alias} = ${specifier.local.name};`);
+					const alias = program.scope.generateUid(`${name}$export`);
+					aliases.push(`const ${alias} = ${name};`);
 					const exported = specifier.exported;
 					return `${alias} as ${code.slice(exported.start!, exported.end!)}`;
 				});

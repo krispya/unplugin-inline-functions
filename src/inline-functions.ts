@@ -207,10 +207,16 @@ export function inlineFunctions(ast: ParseResult<t.File>, options: InlineOptions
 					)
 				)
 					return;
+				const parentFunction = path.getFunctionParent();
+				// Inserting ahead of an unbraced statement wraps it in a block. Paths inside the
+				// statement still lead to where it was, so the call waits for a walk with new ones.
+				if (!attached(path)) {
+					pending.add(parentFunction ?? path.scope.getProgramParent().path);
+					return;
+				}
 				const parents = ancestry.get(path.node) || new Set<string>();
 				if (parents.has(fn.key) || parents.size >= 32) return;
 				if (!calleeInitialized(path, fn)) return;
-				const parentFunction = path.getFunctionParent();
 				if (parentFunction && options.skip?.(parentFunction.node, fn.key)) return;
 				const context: Flattening = {
 					stable: (node) =>

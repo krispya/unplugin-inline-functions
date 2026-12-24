@@ -6,6 +6,7 @@ import { hasInlineDecorator, hasPureDecorator } from './utils/decorator-utils';
 import { isConstant } from './utils/is-constant';
 import { getResolutionConfig } from './utils/resolution-config';
 import { ResolvedModulePath, resolveModulePath } from './utils/resolve-module-path';
+import { specifierName } from './utils/specifier-name';
 
 const traverse = getBabelDefaultExport(_traverse);
 type InlineFunction = t.FunctionDeclaration | t.FunctionExpression | t.ArrowFunctionExpression;
@@ -89,7 +90,7 @@ export function collectMetadata(ast: ParseResult<t.File>) {
 					t.isIdentifier(parent.node.id) &&
 					parent.node.id.name) ||
 				'default';
-			const commentNodes = [path.node, parent.node];
+			const commentNodes: t.Node[] = [path.node, parent.node];
 			if (parent.isVariableDeclarator()) {
 				commentNodes.push(parent.parentPath.node);
 				if (parent.parentPath.parentPath?.isExportNamedDeclaration())
@@ -181,25 +182,29 @@ function findExportedValue(
 				return resolveValue(module.scope.getBinding(name), visited) ?? { unknown: key };
 			}
 			for (const specifier of statement.specifiers) {
-				if (t.isExportNamespaceSpecifier(specifier) && specifier.exported.name === name) {
+				if (
+					t.isExportNamespaceSpecifier(specifier) &&
+					specifierName(specifier.exported) === name
+				) {
 					const source =
 						statement.source && resolveSource(statement.source.value, filename);
 					return source ? { namespace: source } : { unknown: key };
 				}
 				if (!t.isExportSpecifier(specifier) || specifier.exportKind === 'type') continue;
-				const exported = t.isIdentifier(specifier.exported)
-					? specifier.exported.name
-					: specifier.exported.value;
+				const exported = specifierName(specifier.exported);
 				if (exported !== name) continue;
 				if (!statement.source)
 					return (
-						resolveValue(module.scope.getBinding(specifier.local.name), visited) ?? {
+						resolveValue(
+							module.scope.getBinding(specifierName(specifier.local)),
+							visited
+						) ?? {
 							unknown: key,
 						}
 					);
 				const source = resolveSource(statement.source.value, filename);
 				return source
-					? exportedValue(source, specifier.local.name, visited)
+					? exportedValue(source, specifierName(specifier.local), visited)
 					: { unknown: key };
 			}
 		}
@@ -263,9 +268,7 @@ function resolveValue(
 	if (specifier.isImportNamespaceSpecifier()) return { namespace: source };
 	const imported = specifier.isImportDefaultSpecifier()
 		? 'default'
-		: t.isIdentifier(specifier.node.imported)
-			? specifier.node.imported.name
-			: specifier.node.imported.value;
+		: specifierName(specifier.node.imported);
 	return exportedValue(source, imported, visited);
 }
 
@@ -316,13 +319,13 @@ function reassignedExport(filename: string, name: string, visited: Set<string>):
 			return local(name);
 		for (const specifier of statement.specifiers) {
 			if (!t.isExportSpecifier(specifier)) continue;
-			const exported = t.isIdentifier(specifier.exported)
-				? specifier.exported.name
-				: specifier.exported.value;
+			const exported = specifierName(specifier.exported);
 			if (exported !== name) continue;
-			if (!statement.source) return local(specifier.local.name);
+			if (!statement.source) return local(specifierName(specifier.local));
 			const source = resolveSource(statement.source.value, filename);
-			return Boolean(source && reassignedExport(source, specifier.local.name, visited));
+			return Boolean(
+				source && reassignedExport(source, specifierName(specifier.local), visited)
+			);
 		}
 	}
 	return module.node.body.some((statement) => {
@@ -347,9 +350,7 @@ export function reassignedImport(binding: Binding, visited = new Set<string>()):
 	if (!source) return false;
 	const imported = specifier.isImportDefaultSpecifier()
 		? 'default'
-		: t.isIdentifier(specifier.node.imported)
-			? specifier.node.imported.name
-			: specifier.node.imported.value;
+		: specifierName(specifier.node.imported);
 	return reassignedExport(source, imported, visited);
 }
 
@@ -368,12 +369,10 @@ export function exportedBindingName(binding: Binding): string | undefined {
 				for (const specifier of statement.specifiers) {
 					if (
 						t.isExportSpecifier(specifier) &&
-						specifier.local.name === binding.identifier.name &&
+						specifierName(specifier.local) === binding.identifier.name &&
 						specifier.exportKind !== 'type'
 					) {
-						return t.isIdentifier(specifier.exported)
-							? specifier.exported.name
-							: specifier.exported.value;
+						return specifierName(specifier.exported);
 					}
 				}
 			}
@@ -409,15 +408,15 @@ export function exportedConstant(
 		}
 		for (const specifier of statement.node.specifiers) {
 			if (!t.isExportSpecifier(specifier)) continue;
-			const exported = t.isIdentifier(specifier.exported)
-				? specifier.exported.name
-				: specifier.exported.value;
+			const exported = specifierName(specifier.exported);
 			if (exported !== name) continue;
 			if (statement.node.source) {
 				const source = resolveSource(statement.node.source.value, filename);
-				return source ? exportedConstant(source, specifier.local.name, depth + 1) : undefined;
+				return source
+					? exportedConstant(source, specifierName(specifier.local), depth + 1)
+					: undefined;
 			}
-			const binding = module.scope.getBinding(specifier.local.name);
+			const binding = module.scope.getBinding(specifierName(specifier.local));
 			if (
 				binding?.kind === 'const' &&
 				binding.path.isVariableDeclarator() &&

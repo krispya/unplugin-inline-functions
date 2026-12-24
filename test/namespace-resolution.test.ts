@@ -147,3 +147,21 @@ it('gives explicit exports precedence over conflicting star exports in any order
 		fixture.dispose();
 	}
 });
+
+it('follows exports named by a string', () => {
+	const fixture = project();
+	try {
+		fixture.module(
+			'vec.js',
+			"/* @inline */ function twice(x) { return x * 2; } export { twice as 'times two' };"
+		);
+		fixture.module('index.js', "export { 'times two' as twice } from './vec.js';");
+		const ast = fixture.module(
+			'main.js',
+			"import { twice } from './index.js'; export function run() { return twice(3); }"
+		);
+		expect(inlineFunctions(ast)).toContain('3 * 2');
+	} finally {
+		fixture.dispose();
+	}
+});
