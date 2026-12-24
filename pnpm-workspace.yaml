@@ -9,8 +9,5 @@ allowBuilds:
     esbuild: true
 
 overrides:
-    rollup: ^4.52.3
-    esbuild: ^0.25.10
-
-minimumReleaseAgeExclude:
-    - tsdown@0.23.3
+    rollup: ^5.2.1
+    esbuild: ^0.28.2

@@ -1,7 +1,7 @@
 import { parse } from '@babel/parser';
 import _traverse from '@babel/traverse';
 import * as t from '@babel/types';
-import MagicString from 'magic-string';
+import { MagicString } from 'magic-string';
 import { getBabelDefaultExport } from './utils/babel-exports';
 
 const traverse = getBabelDefaultExport(_traverse);
