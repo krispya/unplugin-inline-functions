@@ -48,11 +48,12 @@ describe('Multi-bundler support', () => {
 				const transformedCode = result.outputFiles[0].text;
 
 				// Functions with @pure should have the pure flag before their calls
-				expect(transformedCode).toContain('/* @__PURE__ */ add(5, 3)');
-				expect(transformedCode).toContain('/* @__PURE__ */ multiply(sum, 2)');
+				// Bundlers may respace the comment and move the arguments.
+				expect(transformedCode).toMatch(/\/\* ?@__PURE__ ?\*\/ add\(/);
+				expect(transformedCode).toMatch(/\/\* ?@__PURE__ ?\*\/ multiply\(/);
 
 				// Regular functions should not have the pure flag
-				expect(transformedCode).not.toContain('/* @__PURE__ */ log(');
+				expect(transformedCode).not.toMatch(/@__PURE__ ?\*\/ log\(/);
 			});
 		});
 	}
