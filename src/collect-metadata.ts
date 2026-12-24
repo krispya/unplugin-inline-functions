@@ -3,6 +3,7 @@ import _traverse, { Binding, NodePath, Scope } from '@babel/traverse';
 import * as t from '@babel/types';
 import { getBabelDefaultExport } from './utils/babel-exports';
 import { hasInlineDecorator, hasPureDecorator } from './utils/decorator-utils';
+import { isConstant } from './utils/is-constant';
 import { getResolutionConfig } from './utils/resolution-config';
 import { ResolvedModulePath, resolveModulePath } from './utils/resolve-module-path';
 
@@ -229,7 +230,7 @@ function resolveValue(
 	binding: Binding | undefined,
 	visited = new Set<string>()
 ): ResolvedValue | undefined {
-	if (!binding || !binding.constant) return;
+	if (!binding || !isConstant(binding)) return;
 	const node = functionNode(binding);
 	if (node) {
 		const key = bindingKey(node);
@@ -301,7 +302,7 @@ function reassignedExport(filename: string, name: string, visited: Set<string>):
 	visited.add(key);
 	const local = (localName: string) => {
 		const binding = module.scope.getBinding(localName);
-		return Boolean(binding && (!binding.constant || reassignedImport(binding, visited)));
+		return Boolean(binding && (!isConstant(binding) || reassignedImport(binding, visited)));
 	};
 	for (const statement of module.node.body) {
 		if (t.isExportDefaultDeclaration(statement) && name === 'default') {

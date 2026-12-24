@@ -1,6 +1,7 @@
 import { NodePath, Scope } from '@babel/traverse';
 import * as t from '@babel/types';
 import { reassignedImport, resolveCall } from '../collect-metadata';
+import { isConstant } from './is-constant';
 import { loweredAssignments } from './lower-to-expression';
 
 /** The statement containing an expression, unless a function or class boundary comes first. */
@@ -97,7 +98,7 @@ function fixedCallee(callee: t.Node, scope: Scope, pure: boolean) {
 	if (t.isIdentifier(callee)) {
 		if (pure) return true;
 		const binding = scope.getBinding(callee.name);
-		return Boolean(binding?.constant) && !reassignedImport(binding!);
+		return Boolean(binding && isConstant(binding) && !reassignedImport(binding));
 	}
 	return pure && repeatable(callee) && !(callee as t.MemberExpression).computed;
 }

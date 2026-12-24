@@ -3,6 +3,7 @@ import _traverse, { Scope } from '@babel/traverse';
 import * as t from '@babel/types';
 import { exportedConstant, resolveSource } from '../collect-metadata';
 import { getBabelDefaultExport } from './babel-exports';
+import { isConstant } from './is-constant';
 
 const traverse = getBabelDefaultExport(_traverse);
 
@@ -157,7 +158,7 @@ export function createResolver(defines: Map<string, Constant>) {
 			if (defined) return defined;
 			if (name.includes('.')) return;
 			const binding = scope.getBinding(name);
-			if (!binding?.constant) return;
+			if (!binding || !isConstant(binding)) return;
 			let init: { node: t.Expression; scope: Scope } | undefined;
 			if (
 				binding.kind === 'const' &&
