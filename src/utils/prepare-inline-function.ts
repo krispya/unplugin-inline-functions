@@ -12,6 +12,7 @@ import {
 import { getBabelDefaultExport } from './babel-exports';
 import { createRelativePath } from './create-relative-path';
 import { getFunctionBody } from './get-function-body';
+import { isConstant } from './is-constant';
 
 const traverse = getBabelDefaultExport(_traverse);
 
@@ -145,7 +146,7 @@ function dependencyPlan(call: NodePath<t.CallExpression>, fn: InlinableFunction)
 			if (name !== 'undefined' && name !== 'NaN' && name !== 'Infinity') changing.push(name);
 			continue;
 		}
-		if (!binding.constant || reassignedImport(binding)) changing.push(name);
+		if (!isConstant(binding) || reassignedImport(binding)) changing.push(name);
 		if (sameBinding(callerBinding, binding)) continue;
 		if (!callerFile || !binding.scope.path.isProgram()) return;
 		// Imported bindings cannot represent writes to a callee module's local variable.
